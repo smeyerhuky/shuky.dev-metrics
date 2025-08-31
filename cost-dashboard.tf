@@ -151,9 +151,9 @@ resource "aws_budgets_budget" "shuky_dev_budget" {
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
 
-  cost_filters = {
-    TagKey = ["Project"]
-    TagValue = ["shuky-dev"]
+  cost_filter {
+    name   = "TagKey"
+    values = ["Project"]
   }
 
   notification {
@@ -179,48 +179,9 @@ variable "monthly_budget_limit" {
   default     = "10.00"
 }
 
-# Cost Anomaly Detection
-resource "aws_ce_anomaly_detector" "shuky_dev_anomaly" {
-  name      = "${var.project_name}-anomaly-detector"
-  frequency = "DAILY"
-  monitor_type = "DIMENSIONAL"
-
-  specification = jsonencode({
-    Dimension = "SERVICE"
-    MatchOptions = ["EQUALS"]
-    Values = ["Amazon Simple Storage Service", "AWS Lambda", "Amazon DynamoDB", "Amazon CloudFront"]
-  })
-
-  tags = {
-    Name = "shuky-dev-cost-anomaly-detector"
-  }
-}
-
-resource "aws_ce_anomaly_subscription" "shuky_dev_anomaly_subscription" {
-  name      = "${var.project_name}-anomaly-subscription"
-  frequency = "DAILY"
-  
-  anomaly_detector {
-    anomaly_detector_arn = aws_ce_anomaly_detector.shuky_dev_anomaly.arn
-  }
-
-  subscriber {
-    type    = "EMAIL"
-    address = var.alert_email
-  }
-
-  threshold_expression {
-    and {
-      dimension {
-        key           = "ANOMALY_TOTAL_IMPACT_ABSOLUTE"
-        values        = ["5"]  # Alert if anomaly impact > $5
-        match_options = ["GREATER_THAN_OR_EQUAL"]
-      }
-    }
-  }
-
-  depends_on = [aws_ce_anomaly_detector.shuky_dev_anomaly]
-}
+# Note: Cost Explorer anomaly detection requires manual setup via AWS Console
+# Cost anomaly detection can be configured at:
+# https://console.aws.amazon.com/cost-management/home#/anomaly-detection/monitors
 
 # Cost Optimization Alarms
 resource "aws_cloudwatch_metric_alarm" "monthly_cost_alarm" {

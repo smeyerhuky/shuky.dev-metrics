@@ -31,11 +31,7 @@ output "monthly_budget_limit" {
   value       = "${var.monthly_budget_limit} USD"
 }
 
-# Anomaly Detection
-output "anomaly_detector_arn" {
-  description = "ARN of the cost anomaly detector"
-  value       = aws_ce_anomaly_detector.shuky_dev_anomaly.arn
-}
+# Note: Anomaly detection requires manual setup via AWS Console
 
 # Quick Access Commands
 output "dashboard_commands" {
